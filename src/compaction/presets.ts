@@ -39,9 +39,9 @@ export function installRemoteCompaction(ctx: Context, callbacks: FlowbaseProtoco
   ctx.provide('flowbaseProtocols', callbacks)
   let active = true
   const transformed = new Set<PresetFiber>()
-  const removeHook = ctx.on('internal/config', function (this: Fiber, _raw, next) {
+  const removeHook = ctx.on('internal/config', function (target, next) {
     const effective: unknown = next()
-    const fiber = this as PresetFiber
+    const fiber = target as PresetFiber
     if (!active || fiber.entry?.options.name !== PRESET) return effective
     const result = transformPresetConfig(effective)
     if (result !== effective) transformed.add(fiber)

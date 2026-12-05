@@ -1,3 +1,4 @@
+import type {} from '@deepseek-ai/dsh-compaction-basic'
 import type { GenerateOptions, StreamChunk, TokenUsage } from '@deepseek-ai/dsh-llm'
 import type { AdapterModel } from '../adapter.js'
 import { validCompactOutput, type ResponsesCompactBlock } from './compact-block.js'

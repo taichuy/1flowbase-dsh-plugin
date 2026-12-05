@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 - 2026-12-05
+
+- Support DeepSeek Harness `0.2.2-rc.5` and `0.2.3-alpha.3` with the current browser settings and Cordis preset configuration APIs.
+- Keep saved instances and imports when updating the Web profile; restart Harness to load the new plugin.
+
 ## 0.6.0
 
 - Reuse Responses WebSocket connections and send safe incremental continuations, with full-history recovery for unsupported or expired continuations.
