@@ -19,13 +19,12 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: Enable corepack
-        run: corepack enable
+      - name: Install npm with OIDC support
+        run: npm install --global npm@11.19.1
+      - uses: pnpm/action-setup@v4
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Check
         run: pnpm run check
       - name: Publish
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
