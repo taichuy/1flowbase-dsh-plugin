@@ -21,6 +21,13 @@ function store(): ResponsesAttachments {
 }
 afterEach(() => vi.unstubAllGlobals())
 describe('Responses durable attachment projection', () => {
+  it('preserves source dimensions and both DSH image byte budgets', () => {
+    const adapter = new FlowbaseLlmAdapter(() => ({ providers: new Map() }))
+    expect(adapter.imageRequestTarget(entry.provider, entry.wireModel, { ...ref, width: 2 })).toEqual({
+      width: 2, height: 1, maxImageBytes: ref.bytes, imageTargetBytes: ref.bytes,
+    })
+  })
+
   it('preserves ordered text/images and durable input while resolving duplicate references once', async () => {
     const attachments = store()
     const options = request([{ type: 'text', text: 'before' }, image, image, { type: 'text', text: 'after' }])

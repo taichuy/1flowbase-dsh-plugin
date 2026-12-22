@@ -17,7 +17,9 @@ vi.mock('../../src/host-module.js', async () => {
 describe('native compaction transaction and durable restore', () => {
   it.each(['success', 'failure', 'cancel'] as const)('%s preserves a replayable session after disk restore', async mode => {
     const { Context } = await hostModule('@deepseek-ai/cordis')
-    const { Session } = await hostModule('@deepseek-ai/dsh-session')
+    const { Session } = await hostModule('@deepseek-ai/dsh-session-store')
+    const { buildSessionHeader, checkSessionLog } = await hostModule('@deepseek-ai/dsh-session')
+    const { ArraySessionData, SessionDataService } = await hostModule('@deepseek-ai/dsh-session-data')
     const { createUserMessage } = await hostModule('@deepseek-ai/dsh-llm')
     const { TokenMeter } = await hostModule('@deepseek-ai/dsh-token-meter')
     const { validateStoredEvents } = await hostModule('@deepseek-ai/dsh-session-persistence')
@@ -25,7 +27,9 @@ describe('native compaction transaction and durable restore', () => {
     const directory = await mkdtemp(join(tmpdir(), 'flowbase-compact-'))
     const path = join(directory, 'session.json')
     const ctx = new Context()
-    ctx.provide('sessionProjections', { register: () => () => {} })
+    const { default: SessionProjectionRegistry } = await hostModule('@deepseek-ai/dsh-session-projection')
+    const dataService = new SessionDataService(ctx)
+    new SessionProjectionRegistry(ctx)
     new TokenMeter(ctx)
     ctx.provide('sessions', {
       // Real engine checkpoint with disk I/O; this does not claim JSONL-backend coverage.
@@ -53,7 +57,9 @@ describe('native compaction transaction and durable restore', () => {
     })
     // Installed host runtime exposes methods beyond the plugin's structural hook declaration.
     const engine: any = new Engine(ctx, { auto: false })
-    const session = new Session(`fixture-${mode}`)
+    const header = buildSessionHeader(`fixture-${mode}`)
+    const log = checkSessionLog(header.id, header, [], 0, 'snapshot')
+    const session = Session.fromData(new ArraySessionData(log, dataService), { mode: 'create' })
     for (const text of ['original '.repeat(1000), 'retained tail']) {
       session.append('user/message', createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     }
@@ -72,7 +78,8 @@ describe('native compaction transaction and durable restore', () => {
       }
       const saved = JSON.parse(await readFile(path, 'utf8'))
       const events = validateStoredEvents(saved.header, saved.events)
-      const restored = Session.fromRestore(session.id, events, saved.header, 0, 'validated')
+      const replay = checkSessionLog(session.id, saved.header, events, 0, 'detached')
+      const restored = Session.fromData(new ArraySessionData(replay, dataService), { mode: 'restore' })
       const input = responsesInput({ provider: 'provider', model: 'model', messages: messagesOf(restored) })
       expect(events.filter((event: any) => event.type === 'compaction/start')).toHaveLength(1)
       expect(events.filter((event: any) => event.type === 'compaction/end')).toHaveLength(1)

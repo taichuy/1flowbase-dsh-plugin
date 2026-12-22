@@ -6,12 +6,19 @@ describe('installable dsh bundle', () => {
     const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
       name: string
       version: string
+      engines: { dsh: string }
+      dependencies: Record<string, string>
+      devDependencies: Record<string, string>
       dsh?: { bundle?: { patch?: string }; client?: { inject?: string[]; platform?: string } }
       exports?: Record<string, unknown>
       files?: string[]
     }
     expect(manifest.name).toBe('1flowbase-dsh-plugin')
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/u)
+    expect(manifest.engines.dsh).toBe('0.3.0-rc.4')
+    for (const [name, version] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
+      if (name.startsWith('@deepseek-ai/dsh-')) expect(version, name).toBe(manifest.engines.dsh)
+    }
     expect(manifest.dsh?.bundle?.patch).toBe('./cordis.patch.yml')
     expect(manifest.dsh?.client?.platform).toBe('web')
     expect(manifest.dsh?.client?.inject).toContain('@deepseek-ai/dsh-client-ui-settings')

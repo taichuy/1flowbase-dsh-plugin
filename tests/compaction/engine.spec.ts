@@ -13,6 +13,10 @@ describe('native compaction summarizer', () => {
     const { Context } = await hostModule('@deepseek-ai/cordis')
     const { default: Engine } = await import('../../src/compaction.js')
     const ctx = new Context()
+    const { SessionDataService } = await hostModule('@deepseek-ai/dsh-session-data')
+    const { default: SessionProjectionRegistry } = await hostModule('@deepseek-ai/dsh-session-projection')
+    new SessionDataService(ctx)
+    new SessionProjectionRegistry(ctx)
     const block: ResponsesCompactBlock = {
       type: 'flowbase-responses-compaction', version: 1, provider: 'app', model: 'model',
       output: [{ type: 'compaction', encrypted_content: 'opaque' }],

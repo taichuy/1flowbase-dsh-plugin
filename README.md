@@ -26,7 +26,7 @@ DeepSeek Harness Web profile 的 1flowbase 集成插件。它在设置页里管�
 
 ## 安装
 
-`0.7.0` 支持 DeepSeek Harness `0.2.2-rc.5` 和 `0.2.3-alpha.3`。旧用户先升级 Harness，再更新 Web profile 的插件并重启；无需重新导入实例。较旧的 Harness 请保留现有兼容插件版本。
+`0.8.0` 适配 DeepSeek Harness `0.3.0-rc.4`（Node.js `^24.22.3 || >=26.13.1`）。如果旧版插件显示“不兼容”，请更新 Web profile 的插件并重启 Harness，无需开启版本豁免或重新导入实例。仍使用 `0.2.2-rc.5` 或 `0.2.3-alpha.3` 的用户请保留插件 `0.7.0`。
 
 从 npm 安装（插件只装到 `web` profile，不修改 Harness 主仓库）：
 

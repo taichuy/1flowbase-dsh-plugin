@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - 2026-12-22
+
+- Target DeepSeek Harness `0.3.0-rc.4` and its Cordis 4.2 and React 19 Web profile. Keep plugin `0.7.0` for the previously supported DSH 0.2 builds.
+- Preserve original image dimensions and byte budgets with the new `maxImageBytes` and `imageTargetBytes` contract.
+- Verify compaction and disk replay against the split session data, store and projection APIs.
+
 ## 0.7.0 - 2026-12-05
 
 - Support DeepSeek Harness `0.2.2-rc.5` and `0.2.3-alpha.3` with the current browser settings and Cordis preset configuration APIs.
